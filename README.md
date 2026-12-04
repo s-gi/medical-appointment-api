@@ -1,6 +1,6 @@
 # Medical Appointment API
 
-A **secure**, production-ready REST API for managing medical practice appointments built with FastAPI and Python.
+A security-focused portfolio REST API for managing medical practice appointments, built with FastAPI and Python. It is being hardened in small, reviewed pull requests — see [Known limitations & security roadmap](#known-limitations--security-roadmap).
 
 ## Features
 
@@ -9,12 +9,12 @@ A **secure**, production-ready REST API for managing medical practice appointmen
 - **Role-Based Access Control** (Admin, Doctor, Patient)
 - **Password Security**: bcrypt hashing, strength validation (12+ chars, mixed case, numbers, symbols)
 - **Account Lockout**: Automatic lockout after 5 failed login attempts
-- **Data Encryption**: AES encryption for sensitive patient data (names, DOB, phone, insurance)
-- **Rate Limiting**: Application-level protection against brute force
+- **Data Encryption**: Fernet (AES-128-CBC + HMAC-SHA256) for sensitive patient data (names, DOB, phone, insurance)
+- **Rate Limiting**: Application-level rate limiting with slowapi (currently `/health` only — see roadmap)
 - **Security Headers**: HSTS, X-Frame-Options, X-Content-Type-Options
 - **Audit Logging**: Track all user actions with IP and user agent
 - **CORS Protection**: Configurable allowed origins
-- **Input Validation**: Strict Pydantic models prevent injection attacks
+- **Input Validation**: Strict Pydantic models; SQL access through parameterised SQLAlchemy queries
 
 ### Appointment Management
 - Browse available doctors by specialization
@@ -33,7 +33,7 @@ A **secure**, production-ready REST API for managing medical practice appointmen
 
 - **Framework**: FastAPI 0.110+
 - **Database**: SQLite with SQLAlchemy 2.0 (async)
-- **Authentication**: python-jose (JWT)
+- **Authentication**: PyJWT (HS256; algorithm fixed in code, required claims enforced)
 - **Password Hashing**: bcrypt
 - **Encryption**: cryptography (Fernet/AES)
 - **Validation**: Pydantic 2.0
@@ -102,11 +102,11 @@ pytest tests/test_auth.py -v
 **Test Coverage:**
 | Category | Tests |
 |----------|-------|
-| Security (password, encryption, JWT) | 23 |
+| Security (password, encryption, JWT) | 27 |
 | Authentication endpoints | 18 |
-| Doctor endpoints | 4 |
-| Appointment endpoints | 14 |
-| **Total** | **59** |
+| Doctor endpoints | 5 |
+| Appointment endpoints | 11 |
+| **Total** | **61** |
 
 ## API Endpoints
 
@@ -165,13 +165,13 @@ pytest tests/test_auth.py -v
 ```
 
 ### Data Protection
-- **PHI (Protected Health Information)**: Encrypted at rest using AES-256
+- **PHI (Protected Health Information)**: Encrypted at rest with Fernet (AES-128-CBC + HMAC-SHA256)
 - **Passwords**: Hashed with bcrypt (12 rounds)
 - **Tokens**: Signed JWTs (HS256) with explicit algorithm allow-listing on verification, configurable expiration
 
 ### DDoS/DoS Mitigation
 
-This API implements **application-level rate limiting**. For production deployment, additional layers are recommended:
+This API includes **application-level rate limiting** (slowapi), currently applied to `/health` only; extending it to the auth endpoints is on the roadmap. For any real deployment, additional layers are recommended:
 
 | Layer | Protection | Tool Examples |
 |-------|------------|---------------|
@@ -207,7 +207,21 @@ medical-appointment-api/
 └── README.md
 ```
 
+## Known limitations & security roadmap
+
+This project is being hardened in small, reviewed PRs.
+
+- [x] Replace python-jose with PyJWT (unpatched forgery CVEs in python-jose ≤3.5.0)
+- [ ] Remove default secrets; refuse to start without strong keys
+- [ ] Token revocation (logout, password change, lockout)
+- [ ] Fix appointment overlap check; enforce doctor schedules
+- [ ] Rate-limit `/auth/login` and `/auth/register`
+- [ ] Trust `X-Forwarded-For` only behind a configured proxy
+- [ ] Locked dependencies (`uv.lock`)
+
 ## Production Deployment
+
+Not intended for production use as-is (see roadmap above). If you build on it:
 
 ### Recommendations
 1. **Database**: Use PostgreSQL instead of SQLite
