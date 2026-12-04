@@ -17,7 +17,7 @@ def get_fernet() -> Fernet:
         salt=b"medical_app_salt_v1",  # In production, use unique salt per field
         iterations=100000,
     )
-    key = base64.urlsafe_b64encode(kdf.derive(settings.encryption_key.encode()))
+    key = base64.urlsafe_b64encode(kdf.derive(settings.encryption_key.get_secret_value().encode()))
     return Fernet(key)
 
 

@@ -26,7 +26,7 @@ def _create_token(user_id: str, role: str, token_type: str, lifetime: timedelta)
         "iat": now,
         "exp": now + lifetime,
     }
-    return jwt.encode(payload, get_settings().secret_key, algorithm=ALGORITHM)
+    return jwt.encode(payload, get_settings().secret_key.get_secret_value(), algorithm=ALGORITHM)
 
 
 def create_access_token(user_id: str, role: str) -> str:
@@ -43,7 +43,7 @@ def verify_token(token: str, expected_type: str = "access") -> Optional[TokenDat
     try:
         payload = jwt.decode(
             token,
-            get_settings().secret_key,
+            get_settings().secret_key.get_secret_value(),
             algorithms=[ALGORITHM],
             options={"require": list(REQUIRED_CLAIMS)},  # fresh dict per call
         )

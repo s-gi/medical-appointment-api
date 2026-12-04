@@ -25,21 +25,25 @@ async def lifespan(app: FastAPI):
     # Startup
     await init_db()
     
-    # Create default admin if not exists
+    # Create the first admin only if ADMIN_PASSWORD is explicitly configured
     async with async_session() as db:
         from sqlalchemy import select
         result = await db.execute(select(User).where(User.role == UserRole.ADMIN))
-        if not result.scalar_one_or_none():
+        if result.scalars().first():
+            pass
+        elif settings.admin_password is None:
+            print("No admin exists and ADMIN_EMAIL/ADMIN_PASSWORD are not set; skipping admin creation.")
+        else:
             admin = User(
                 email=settings.admin_email,
-                hashed_password=hash_password(settings.admin_password),
+                hashed_password=hash_password(settings.admin_password.get_secret_value()),
                 role=UserRole.ADMIN,
                 is_active=True,
                 is_verified=True,
             )
             db.add(admin)
             await db.commit()
-            print(f"Default admin created: {settings.admin_email}")
+            print("Initial admin account created.")
     
     yield
     # Shutdown (cleanup if needed)
