@@ -1,3 +1,14 @@
+import os
+import secrets
+
+# Tests never read a developer's .env and never use real keys:
+# set fresh random secrets before any app module reads the settings.
+os.environ["APP_DISABLE_DOTENV"] = "1"
+os.environ["SECRET_KEY"] = secrets.token_hex(32)
+os.environ["ENCRYPTION_KEY"] = secrets.token_hex(32)
+os.environ.pop("ADMIN_PASSWORD", None)
+os.environ.pop("ADMIN_EMAIL", None)
+
 import pytest
 import asyncio
 from httpx import AsyncClient, ASGITransport

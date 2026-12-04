@@ -180,7 +180,7 @@ class TestJWT:
     def test_reject_token_wrong_algorithm(self):
         import jwt as pyjwt
         from app.config import get_settings
-        forged = pyjwt.encode(self._payload(), get_settings().secret_key, algorithm="HS512")
+        forged = pyjwt.encode(self._payload(), get_settings().secret_key.get_secret_value(), algorithm="HS512")
         assert verify_token(forged, expected_type="access") is None
 
     def test_reject_alg_none(self):
@@ -192,7 +192,7 @@ class TestJWT:
         import jwt as pyjwt
         from app.config import get_settings
         p = self._payload(); p.pop("exp")
-        token = pyjwt.encode(p, get_settings().secret_key, algorithm="HS256")
+        token = pyjwt.encode(p, get_settings().secret_key.get_secret_value(), algorithm="HS256")
         assert verify_token(token, expected_type="access") is None
     
     def test_invalid_token(self):
