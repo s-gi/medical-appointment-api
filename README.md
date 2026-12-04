@@ -52,9 +52,9 @@ git clone https://github.com/s-gi/medical-appointment-api.git
 cd medical-appointment-api
 
 # Create virtual environment
-python -m venv venv
-source venv/bin/activate  # Linux/Mac
-venv\Scripts\activate     # Windows
+python -m venv .venv
+source .venv/bin/activate  # Linux/Mac
+.venv\Scripts\activate     # Windows
 
 # Install dependencies
 pip install -r requirements.txt
@@ -70,8 +70,8 @@ Edit `.env` with secure keys:
 ```env
 SECRET_KEY=<generate-with: python -c "import secrets; print(secrets.token_hex(32))">
 ENCRYPTION_KEY=<generate-with: python -c "import secrets; print(secrets.token_hex(32))">
-ADMIN_EMAIL=admin@clinic.com
-ADMIN_PASSWORD=YourSecurePassword123!
+ADMIN_EMAIL=<your-admin-email>
+ADMIN_PASSWORD=<strong-password>
 ```
 
 ### 3. Run the Server
@@ -226,7 +226,7 @@ Not intended for production use as-is (see roadmap above). If you build on it:
 ### Recommendations
 1. **Database**: Use PostgreSQL instead of SQLite
 2. **HTTPS**: Deploy behind nginx/Caddy with TLS
-3. **Secrets**: Use environment variables or secret managers (AWS Secrets Manager, HashiCorp Vault)
+3. **Secrets**: Provide `SECRET_KEY` / `ENCRYPTION_KEY` via the platform's environment or a secret manager (AWS Secrets Manager, HashiCorp Vault); a `.env` file is for local development only. The app refuses to start if a key is missing, shorter than 32 characters, or a placeholder.
 4. **Monitoring**: Add logging aggregation (ELK, CloudWatch)
 5. **DDoS Protection**: Use Cloudflare or AWS Shield
 6. **Backups**: Configure automated database backups
@@ -237,7 +237,7 @@ SECRET_KEY=<secure-random-key>
 ENCRYPTION_KEY=<secure-random-key>
 DATABASE_URL=postgresql+asyncpg://user:pass@host/db
 ALLOWED_ORIGINS=https://your-frontend.com
-ADMIN_EMAIL=admin@your-domain.com
+ADMIN_EMAIL=<your-admin-email>
 ADMIN_PASSWORD=<strong-password>
 ```
 
